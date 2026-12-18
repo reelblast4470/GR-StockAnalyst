@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeEasy — Your Pocket Trading Desk</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --bg:#0b1220; --card:#121c2e; --card2:#182539; --line:#22334d;
+    --text:#e9f0fa; --muted:#8fa4bd; --green:#16c784; --red:#ef4444;
+    --amber:#f7b731; --blue:#4d8dff; --purple:#a78bfa;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:radial-gradient(1200px 500px at 80% -10%, #16273f 0%, var(--bg) 55%);
+    color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh; line-height:1.55;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:22px 18px 60px;}
+  header{display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin-bottom:22px;}
+  .logo{
+    width:52px; height:52px; border-radius:14px; flex:none;
+    background:linear-gradient(135deg,#16c784,#0e9f6e 55%,#4d8dff);
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+    box-shadow:0 8px 24px rgba(22,199,132,.35);
+  }
+  h1{font-size:26px; letter-spacing:-.4px;}
+  .tag{color:var(--muted); font-size:14px;}
+  .pill{
+    margin-left:auto; background:var(--card2); border:1px solid var(--line);
+    padding:7px 14px; border-radius:999px; font-size:12.5px; color:var(--muted);
+  }
+  .pill b{color:var(--green);}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; margin-bottom:18px;
+  }
+  .card h2{font-size:16px; letter-spacing:.2px; margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .card h2 .sub{color:var(--muted); font-weight:400; font-size:12.5px; margin-left:auto;}
+
+  /* ---------- search ---------- */
+  .searchRow{display:flex; gap:10px; flex-wrap:wrap;}
+  .searchBox{position:relative; flex:1 1 300px;}
+  #ticker{
+    width:100%; padding:15px 18px; font-size:17px; border-radius:14px;
+    border:1.5px solid var(--line); background:var(--card2); color:var(--text); outline:none;
+  }
+  #ticker:focus{border-color:var(--blue);}
+  .btn{
+    padding:15px 26px; font-size:16px; font-weight:700; border:none; border-radius:14px;
+    background:linear-gradient(135deg,#16c784,#0fa968); color:#04240f; cursor:pointer;
+    transition:transform .06s ease, filter .15s;
+  }
+  .btn:hover{filter:brightness(1.07);}
+  .btn:active{transform:scale(.97);}
+  .btn.blue{background:linear-gradient(135deg,#4d8dff,#2f6fe0); color:#fff;}
+  .capital{
+    display:flex; align-items:center; gap:8px; background:var(--card2);
+    border:1.5px solid var(--line); border-radius:14px; padding:0 14px; color:var(--muted); font-size:14px;
+  }
+  .capital input{
+    width:110px; padding:14px 4px; font-size:15px; border:none; background:transparent;
+    color:var(--text); outline:none; font-weight:600;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .chip{
+    padding:7px 14px; border-radius:999px; background:var(--card2); border:1px solid var(--line);
+    color:var(--muted); font-size:13px; cursor:pointer; transition:all .15s;
+  }
+  .chip:hover{color:var(--text); border-color:var(--blue);}
+  #suggest{
+    position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:50;
+    background:#0e1930; border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,.45); display:none;
+  }
+  .sug{padding:11px 16px; cursor:pointer; display:flex; gap:10px; align-items:baseline;}
+  .sug:hover{background:#1a2a45;}
+  .sug .sym{font-weight:700; color:var(--green); min-width:96px;}
+  .sug .nm{color:var(--text); font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .sug .ex{color:var(--muted); font-size:11.5px; margin-left:auto; flex:none;}
+
+  /* ---------- verdict ---------- */
+  .verdict{display:grid; grid-template-columns:1.15fr 1fr; gap:18px;}
+  @media (max-width:760px){.verdict{grid-template-columns:1fr;}}
+  .vMain{
+    border-radius:18px; padding:26px; background:linear-gradient(150deg,#16253c,#101b2e);
+    border:1px solid var(--line); position:relative; overflow:hidden;
+  }
+  .vMain:after{
+    content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px;
+    border-radius:50%; background:var(--glow, rgba(22,199,132,.12)); filter:blur(10px);
+  }
+  .vTop{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .tickerName{font-size:15px; color:var(--muted);}
+  .tickerName b{color:var(--text); font-size:19px; display:block; letter-spacing:.3px;}
+  .priceBox{margin-left:auto; text-align:right;}
+  .priceBig{font-size:34px; font-weight:800; letter-spacing:-1px;}
+  .chg{font-size:15px; font-weight:700;}
+  .up{color:var(--green);} .down{color:var(--red);}
+  .ratingBig{font-size:44px; font-weight:900; letter-spacing:-1.5px; margin:16px 0 4px;}
+  .confRow{display:flex; align-items:center; gap:10px; margin-top:10px;}
+  .confBar{flex:1; height:10px; background:#0d1729; border-radius:99px; overflow:hidden;}
+  .confFill{height:100%; border-radius:99px; background:linear-gradient(90deg,var(--blue),var(--green)); width:0%; transition:width .6s ease;}
+  .confTxt{color:var(--muted); font-size:12.5px; white-space:nowrap;}
+  .miniStats{display:flex; gap:18px; flex-wrap:wrap; margin-top:16px;}
+  .mini{background:#0e1a2e; border:1px solid var(--line); border-radius:12px; padding:9px 14px;}
+  .mini .k{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.7px;}
+  .mini .v{font-size:15px; font-weight:700;}
+
+  .verdictExpl{
+    border-radius:18px; padding:22px; background:var(--card2); border:1px solid var(--line);
+  }
+  .verdictExpl h3{font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.9px; margin-bottom:10px;}
+  .verdictExpl p{font-size:15px;}
+  .verdictExpl .rule{height:1px; background:var(--line); margin:14px 0;}
+
+  /* ---------- analysts ---------- */
+  .agentGrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(232px,1fr)); gap:14px;}
+  .agent{
+    background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:16px;
+  }
+  .agent .head{display:flex; align-items:center; gap:9px; margin-bottom:8px;}
+  .agent .emo{font-size:21px;}
+  .agent .nm{font-weight:700; font-size:14px;}
+  .badge{
+    margin-left:auto; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px;
+    letter-spacing:.3px;
+  }
+  .badge.pos{background:rgba(22,199,132,.15); color:var(--green);}
+  .badge.neg{background:rgba(239,68,68,.15); color:var(--red);}
+  .badge.neu{background:rgba(247,183,49,.15); color:var(--amber);}
+  .agent ul{list-style:none;}
+  .agent li{font-size:12.8px; color:var(--muted); padding:5px 0 5px 16px; position:relative;}
+  .agent li:before{content:"›"; position:absolute; left:2px; color:var(--blue); font-weight:800;}
+
+  /* ---------- debate ---------- */
+  .debate{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:700px){.debate{grid-template-columns:1fr;}}
+  .side{border-radius:14px; padding:18px; border:1px solid;}
+  .side.bull{background:rgba(22,199,132,.07); border-color:rgba(22,199,132,.3);}
+  .side.bear{background:rgba(239,68,68,.07); border-color:rgba(239,68,68,.3);}
+  .side h3{font-size:15px; margin-bottom:10px;}
+  .side.bull h3{color:var(--green);} .side.bear h3{color:var(--red);}
+  .side li{font-size:13.2px; color:var(--text); opacity:.88; margin:8px 0 8px 18px;}
+
+  /* ---------- trade plan ---------- */
+  .planGrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;}
+  .planCell{background:#0e1a2e; border:1px solid var(--line); border-radius:13px; padding:14px;}
+  .planCell .k{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.8px;}
+  .planCell .v{font-size:19px; font-weight:800; margin-top:4px;}
+  .planCell .n{font-size:11.5px; color:var(--muted); margin-top:3px;}
+  .planNote{
+    margin-top:14px; padding:13px 16px; border-radius:12px; font-size:13.2px;
+    background:rgba(77,141,255,.08); border:1px solid rgba(77,141,255,.25); color:#c7d8f5;
+  }
+
+  /* ---------- chart ---------- */
+  .rangeBtns{display:flex; gap:7px;}
+  .rbtn{
+    padding:5px 13px; border-radius:99px; border:1px solid var(--line); background:transparent;
+    color:var(--muted); font-size:12px; cursor:pointer;
+  }
+  .rbtn.active{background:var(--blue); border-color:var(--blue); color:#fff;}
+  svg.chart{width:100%; height:auto; display:block;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--muted);}
+  .dot{width:10px; height:10px; border-radius:3px; display:inline-block; margin-right:5px; vertical-align:-1px;}
+
+  /* ---------- tables ---------- */
+  table{width:100%; border-collapse:collapse;}
+  th{color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.8px; text-align:left; padding:9px 10px;}
+  td{padding:11px 10px; border-top:1px solid var(--line); font-size:13.6px;}
+  tr.row{cursor:pointer;}
+  tr.row:hover td{background:#16233a;}
+  .rb{font-weight:800; padding:4px 11px; border-radius:99px; font-size:11.5px; white-space:nowrap;}
+  .rb.sb{background:rgba(22,199,132,.18); color:#21d893;}
+  .rb.b{background:rgba(22,199,132,.1); color:var(--green);}
+  .rb.h{background:rgba(247,183,49,.12); color:var(--amber);}
+  .rb.s{background:rgba(239,68,68,.12); color:#f87171;}
+  .rb.ss{background:rgba(239,68,68,.2); color:#ef4444;}
+
+  /* ---------- indices ---------- */
+  .idxRow{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px;}
+  .idx{background:var(--card2); border:1px solid var(--line); border-radius:13px; padding:13px 15px;}
+  .idx .n{color:var(--muted); font-size:11.5px; letter-spacing:.5px;}
+  .idx .v{font-size:18px; font-weight:800; margin-top:2px;}
+  .idx .c{font-size:12.5px; font-weight:700; margin-top:2px;}
+
+  /* ---------- misc ---------- */
+  .howGrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px;}
+  .step{background:var(--card2); border:1px solid var(--line); border-radius:13px; padding:15px;}
+  .step .num{
+    width:26px; height:26px; border-radius:8px; background:var(--blue); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; margin-bottom:8px;
+  }
+  .step b{font-size:13.5px;} .step p{font-size:12.5px; color:var(--muted); margin-top:4px;}
+  .disclaimer{color:#6e829b; font-size:11.8px; text-align:center; margin-top:26px; line-height:1.7;}
+  .err{
+    background:rgba(239,68,68,.09); border:1px solid rgba(239,68,68,.35); color:#fca5a5;
+    padding:16px 18px; border-radius:13px; font-size:14px;
+  }
+  .loading{display:flex; align-items:center; gap:12px; color:var(--muted); padding:30px 8px; justify-content:center;}
+  .spinner{
+    width:26px; height:26px; border-radius:50%; border:3px solid var(--line);
+    border-top-color:var(--green); animation:spin 0.8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .hidden{display:none !important;}
+  a.news{color:#9db8dc; text-decoration:none;}
+  a.news:hover{color:var(--blue);}
+  ul.newsList{list-style:none;}
+  ul.newsList li{padding:8px 0; border-bottom:1px solid var(--line); font-size:13.4px;}
+  ul.newsList li:last-child{border-bottom:none;}
+  ul.newsList .src{color:var(--muted); font-size:11.5px; display:block; margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">📊</div>
+    <div>
+      <h1>TradeEasy</h1>
+      <div class="tag">Your pocket trading desk — a mini agent team that debates every stock for you</div>
+    </div>
+    <div class="pill">Inspired by <b>Tauric Research · TradingAgents</b> · free, no sign-up</div>
+    <button class="btn blue hidden" id="installBtn" style="padding:9px 16px; font-size:13.5px;">📲 Install App</button>
+  </header>
+
+  <!-- ============ SEARCH ============ -->
+  <div class="card">
+    <div class="searchRow">
+      <div class="searchBox">
+        <input id="ticker" autocomplete="off" placeholder="Type any stock, crypto or index…  e.g. Reliance, TCS, AAPL, Bitcoin">
+        <div id="suggest"></div>
+      </div>
+      <div class="capital">Capital
+        <input id="capital" type="number" value="100000" min="1000" step="1000">
+        <span id="curLabel">₹</span>
+      </div>
+      <button class="btn" id="goBtn">Analyze ⚡</button>
+    </div>
+    <div class="chips" id="chips">
+      <div class="chip" data-t="RELIANCE.NS">RELIANCE</div>
+      <div class="chip" data-t="TCS.NS">TCS</div>
+      <div class="chip" data-t="HDFCBANK.NS">HDFC BANK</div>
+      <div class="chip" data-t="INFY.NS">INFOSYS</div>
+      <div class="chip" data-t="TMPV.NS">TATA MOTORS</div>
+      <div class="chip" data-t="SBIN.NS">SBI</div>
+      <div class="chip" data-t="ITC.NS">ITC</div>
+      <div class="chip" data-t="AAPL">APPLE</div>
+      <div class="chip" data-t="NVDA">NVIDIA</div>
+      <div class="chip" data-t="TSLA">TESLA</div>
+      <div class="chip" data-t="BTC-USD">BITCOIN</div>
+    </div>
+  </div>
+
+  <!-- ============ VERDICT ============ -->
+  <div class="card" id="verdictCard">
+    <div id="verdictLoading" class="loading"><div class="spinner"></div><span>Our analyst team is working on it…</span></div>
+    <div id="verdictError" class="err hidden"></div>
+    <div id="verdictBody" class="hidden">
+      <div class="verdict">
+        <div class="vMain" id="vMain">
+          <div class="vTop">
+            <div class="tickerName"><b id="vTicker">—</b><span id="vName">—</span></div>
+            <div class="priceBox">
+              <div class="priceBig" id="vPrice">—</div>
+              <div class="chg" id="vChange">—</div>
+            </div>
+          </div>
+          <div class="ratingBig" id="vRating">—</div>
+          <div style="color:var(--muted); font-size:13.5px;">Our 4-agent team's verdict · analyzed <span id="vAsOf">—</span></div>
+          <div class="confRow">
+            <div class="confBar"><div class="confFill" id="vConfFill"></div></div>
+            <div class="confTxt">Confidence <b id="vConf">—</b></div>
+          </div>
+          <div class="miniStats">
+            <div class="mini"><div class="k">RSI (14)</div><div class="v" id="vRsi">—</div></div>
+            <div class="mini"><div class="k">52w High</div><div class="v" id="vHi">—</div></div>
+            <div class="mini"><div class="k">52w Low</div><div class="v" id="vLo">—</div></div>
+            <div class="mini"><div class="k">Team Score</div><div class="v" id="vScore">—</div></div>
+          </div>
+        </div>
+        <div class="verdictExpl">
+          <h3>In plain English</h3>
+          <p id="vExplain">—</p>
+          <div class="rule"></div>
+          <h3>What to do now</h3>
+          <p id="vAction">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CHART ============ -->
+  <div class="card">
+    <h2>📉 Price chart
+      <span class="sub rangeBtns">
+        <button class="rbtn" data-r="63">3M</button>
+        <button class="rbtn" data-r="126">6M</button>
+        <button class="rbtn active" data-r="260">1Y</button>
+      </span>
+    </h2>
+    <svg class="chart" id="chart" viewBox="0 0 820 280" preserveAspectRatio="none"></svg>
+    <div class="legend">
+      <span><span class="dot" style="background:#16c784"></span>Price</span>
+      <span><span class="dot" style="background:#f7b731"></span>20-day average</span>
+      <span><span class="dot" style="background:#4d8dff"></span>50-day average</span>
+    </div>
+  </div>
+
+  <!-- ============ ANALYSTS ============ -->
+  <div class="card">
+    <h2>🤖 The agent team <span class="sub">each specialist gives its own verdict, like a real trading desk</span></h2>
+    <div class="agentGrid" id="agentGrid"></div>
+  </div>
+
+  <!-- ============ DEBATE ============ -->
+  <div class="card">
+    <h2>⚖️ Bull vs Bear debate <span class="sub">the strongest arguments on both sides</span></h2>
+    <div class="debate">
+      <div class="side bull"><h3 id="bullTitle">🐂 Bull case</h3><ul id="bullList"></ul></div>
+      <div class="side bear"><h3 id="bearTitle">🐻 Bear case</h3><ul id="bearList"></ul></div>
+    </div>
+  </div>
+
+  <!-- ============ TRADE PLAN ============ -->
+  <div class="card">
+    <h2>🎯 Trade plan <span class="sub">by the Risk Manager · sized to your capital</span></h2>
+    <div class="planGrid" id="planGrid"></div>
+    <div class="planNote" id="planNote">—</div>
+  </div>
+
+  <!-- ============ NEWS ============ -->
+  <div class="card">
+    <h2>📰 Headlines <span class="sub">what the news desk is seeing</span></h2>
+    <ul class="newsList" id="newsList"></ul>
+  </div>
+
+  <!-- ============ SCANNER ============ -->
+  <div class="card">
+    <h2>🔎 Quick scan — popular stocks right now <span class="sub">tap any row to analyze it</span></h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>Symbol</th><th>Price</th><th>Today</th><th>RSI</th><th>Team score</th><th>Verdict</th></tr></thead>
+        <tbody id="scanBody">
+          <tr><td colspan="6"><div class="loading"><div class="spinner"></div><span>Scanning the market…</span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ INDICES ============ -->
+  <div class="card">
+    <h2>🌐 Market pulse</h2>
+    <div class="idxRow" id="idxRow">
+      <div class="loading"><div class="spinner"></div><span>Fetching indices…</span></div>
+    </div>
+  </div>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <div class="card">
+    <h2>🧩 How it works</h2>
+    <div class="howGrid">
+      <div class="step"><div class="num">1</div><b>Analysts gather</b><p>Four specialists read live market data: trend, momentum, market mood and risk — exactly like the analyst team in TradingAgents.</p></div>
+      <div class="step"><div class="num">2</div><b>Bull vs Bear debate</b><p>Like the researchers in the framework, both sides argue using the actual numbers before anything is decided.</p></div>
+      <div class="step"><div class="num">3</div><b>Trader decides</b><p>All views combine into one clear rating: Strong Buy → Strong Sell, with a confidence score.</p></div>
+      <div class="step"><div class="num">4</div><b>Risk Manager sizes it</b><p>You get entry, stop-loss, targets and quantity — risking only 1% of your capital per trade.</p></div>
+    </div>
+    <div class="planNote" style="margin-top:14px;">
+      💡 <b>Why this instead of raw TradingAgents?</b> The original framework is a powerful research project (115k+ GitHub stars) but it needs API keys, runs 15+ LLM calls per analysis and takes minutes per stock.
+      TradeEasy gives you the same <i>structure</i> — instantly, for free, with live data. Great for quick checks; use the full framework for deep research reports.
+    </div>
+  </div>
+
+  <!-- ============ PHONE ============ -->
+  <div class="card" id="phoneCard">
+    <h2>📱 Use it 24×7 on your Android phone</h2>
+    <div class="howGrid">
+      <div class="step"><div class="num">1</div><b>Give it a permanent home (once, ~5 min)</b><p>Deploy free on Render.com — the step-by-step is in <b>ANDROID-GUIDE.md</b> (Option A). You get your own link like <i>tradeeasy.onrender.com</i>.</p></div>
+      <div class="step"><div class="num">2</div><b>Install on the phone</b><p>Open your link in Chrome → menu <b>⋮</b> → <b>"Install app"</b> (or "Add to Home screen"). TradeEasy gets its own icon and opens full-screen like a normal app.</p></div>
+      <div class="step"><div class="num">3</div><b>Use it any time</b><p>Tap the icon whenever you want to check a stock. On the free plan the first open after a quiet spell takes about a minute to wake up.</p></div>
+    </div>
+    <div class="planNote" style="margin-top:14px;">🔋 <b>Prefer it fully offline-account-free?</b> Option B in <b>ANDROID-GUIDE.md</b> runs TradeEasy <i>inside</i> your phone with Termux (no cloud, no signup) — with tips to keep it alive 24×7 in the background.</div>
+  </div>
+
+  <div class="disclaimer">
+    TradeEasy is an educational tool, not financial advice. Markets involve risk; never trade money you cannot afford to lose.<br>
+    Data: Yahoo Finance (may be delayed). Analysis is rule-based and deterministic. Inspired by TauricResearch/TradingAgents (Apache-2.0).
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null;      // last analysis JSON
+let chartRange = 260;
+
+const RATING_COLORS = {
+  "Strong Buy":"#21d893", "Buy":"#16c784", "Hold":"#f7b731", "Sell":"#f87171", "Strong Sell":"#ef4444"
+};
+const RATING_GLOW = {
+  "Strong Buy":"rgba(33,216,147,.16)", "Buy":"rgba(22,199,132,.13)", "Hold":"rgba(247,183,49,.12)",
+  "Sell":"rgba(248,113,113,.12)", "Strong Sell":"rgba(239,68,68,.16)"
+};
+const RATING_CLASS = {
+  "Strong Buy":"sb","Buy":"b","Hold":"h","Sell":"s","Strong Sell":"ss"
+};
+
+function fmt(v, sym, dp=2){
+  if (v === null || v === undefined || isNaN(v)) return "—";
+  const loc = sym === "₹" ? "en-IN" : "en-US";
+  return sym + Number(v).toLocaleString(loc, {maximumFractionDigits: dp, minimumFractionDigits: dp});
+}
+
+/* ---------------- verdict render ---------------- */
+function renderVerdict(d){
+  current = d;
+  $("verdictLoading").classList.add("hidden");
+  $("verdictError").classList.add("hidden");
+  $("verdictBody").classList.remove("hidden");
+
+  $("vTicker").textContent = d.ticker;
+  $("vName").textContent = d.name || "";
+  $("vPrice").textContent = fmt(d.price, d.symbol);
+  const chg = $("vChange");
+  chg.textContent = (d.change_pct >= 0 ? "▲ +" : "▼ ") + d.change_pct + "% today";
+  chg.className = "chg " + (d.change_pct >= 0 ? "up" : "down");
+
+  const rating = d.rating;
+  $("vRating").textContent = rating;
+  $("vRating").style.color = RATING_COLORS[rating] || "#fff";
+  $("vMain").style.setProperty("--glow", RATING_GLOW[rating] || "rgba(255,255,255,.08)");
+  $("vConf").textContent = d.confidence + "%";
+  $("vConfFill").style.width = d.confidence + "%";
+  $("vAsOf").textContent = d.as_of;
+  $("vRsi").textContent = d.rsi;
+  $("vHi").textContent = fmt(d.hi52, d.symbol);
+  $("vLo").textContent = fmt(d.lo52, d.symbol);
+  $("vScore").textContent = d.score.toFixed(2) + " / 2";
+
+  const dirWord = rating.includes("Buy") ? "an uptrend" : rating.includes("Sell") ? "a downtrend" : "a sideways market";
+  $("vExplain").textContent =
+    `${d.name || d.ticker} is currently in ${dirWord}. The technical, momentum and mood agents together produced a score of ` +
+    `${d.score.toFixed(2)} (range −2 to +2), which maps to a "${rating}" rating with ${d.confidence}% confidence. ` +
+    (d.rsi > 70 ? "It is overbought in the short term, so chasing it here is risky. " :
+     d.rsi < 35 ? "It is oversold in the short term — selling into this weakness may be late. " : "");
+
+  let action = "";
+  if (rating === "Strong Buy") action = "The team is confident. If the setup fits your plan, this is one of the better-looking charts — but still use the stop-loss below.";
+  else if (rating === "Buy") action = "Signals lean positive. Consider a small position, or add on a close above recent resistance. Respect the stop-loss.";
+  else if (rating === "Hold") action = "No clear edge right now. Wait for a breakout or a stronger signal before putting new money to work. Existing holders can stay put.";
+  else if (rating === "Sell") action = "Signals lean negative. If you own it, consider trimming or tightening your stop. New buyers should wait for stabilization.";
+  else action = "The team sees strong downward pressure. Avoid fresh buying; if holding, plan an exit on any bounce. The level below marks where sellers may finally step in.";
+  $("vAction").textContent = action;
+
+  // agents
+  $("agentGrid").innerHTML = d.analysts.map(a => {
+    const cls = a.score > 0.2 ? "pos" : a.score < -0.2 ? "neg" : "neu";
+    return `<div class="agent">
+      <div class="head"><span class="emo">${a.emoji}</span><span class="nm">${a.name}</span>
+      <span class="badge ${cls}">${a.stance}</span></div>
+      <ul>${a.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+    </div>`;
+  }).join("");
+
+  $("bullList").innerHTML = d.bull.points.map(p => `<li>${p}</li>`).join("");
+  $("bearList").innerHTML = d.bear.points.map(p => `<li>${p}</li>`).join("");
+
+  // trade plan
+  const p = d.plan, sym = d.symbol;
+  const cells = [];
+  const money = (v, dp=2) => v === null || v === undefined ? "—" : fmt(v, sym, dp);
+  if (p.direction === "long"){
+    cells.push(["Entry zone", money(p.entry), "current market price"]);
+    cells.push(["Stop-loss", money(p.stop), "exit if price closes below this"]);
+    cells.push(["Target 1", money(p.target1), "2× the risk (take partial)"]);
+    cells.push(["Target 2", money(p.target2), "3× the risk (trail the rest)"]);
+    cells.push(["Quantity", p.qty + (d.currency === "INR" ? " shares" : " units"), "for your capital of " + money(p.capital, 0)]);
+    cells.push(["Amount used", money(p.deployed, 0), "≈ " + (p.capital ? Math.round(p.deployed / p.capital * 100) : 0) + "% of capital"]);
+    cells.push(["Risk on trade", money(p.risk_amount, 0), "max loss if stop hits (1% rule)"]);
+    cells.push(["Risk : Reward", "1 : 2+", "reward is at least double the risk"]);
+    $("planNote").innerHTML = `🛡️ <b>Risk Manager's note:</b> Place your stop-loss at <b>${money(p.stop)}</b> before entering. If the stop hits, you lose only <b>${money(p.risk_amount, 0)}</b> (1% of capital) — that is what keeps you in the game. Consider booking half at Target 1 and trailing the rest.`;
+  } else if (p.direction === "exit"){
+    cells.push(["Current price", money(p.entry), "reference"]);
+    cells.push(["Exit/trim zone", money(p.entry), "on strength, don't panic-sell at the low"]);
+    cells.push(["Invalidation", money(p.stop), "only re-consider above this level"]);
+    cells.push(["Downside watch", money(p.target1), "where price may finally find support"]);
+    cells.push(["Quantity", "—", "no new position recommended"]);
+    cells.push(["Risk : Reward", "—", "unfavorable for fresh buying"]);
+    $("planNote").innerHTML = `🛑 <b>Risk Manager's note:</b> This is not a setup to buy. If you already hold it, avoid averaging down. Only above <b>${money(p.stop)}</b> would the picture improve. Keep position risk under 1% of capital on any trade.`;
+  } else {
+    cells.push(["Current price", money(p.entry), "reference"]);
+    cells.push(["Breakout watch", money(p.target1), "a close above this turns the team bullish"]);
+    cells.push(["Breakdown watch", money(p.stop), "a close below this turns the team bearish"]);
+    cells.push(["Quantity", "0", "sit on your hands for now"]);
+    cells.push(["Risk : Reward", "—", "wait for a clearer setup"]);
+    $("planNote").innerHTML = `👀 <b>Risk Manager's note:</b> No trade is also a trade. Set alerts at <b>${money(p.target1)}</b> and <b>${money(p.stop)}</b> and act only when price breaks one of those levels with volume.`;
+  }
+  $("planGrid").innerHTML = cells.map(c =>
+    `<div class="planCell"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="n">${c[2]}</div></div>`
+  ).join("");
+
+  // news
+  if (d.headlines && d.headlines.length){
+    $("newsList").innerHTML = d.headlines.map(h =>
+      `<li>${h.title}<span class="src">${h.source}</span></li>`
+    ).join("");
+  } else {
+    $("newsList").innerHTML = `<li style="color:var(--muted)">No fresh headlines right now — the verdict above is based purely on price &amp; volume data.</li>`;
+  }
+
+  drawChart();
+}
+
+/* ---------------- chart ---------------- */
+function drawChart(){
+  if (!current || !current.chart) return;
+  const svg = $("chart");
+  const n0 = current.chart.close.length;
+  const n = Math.min(chartRange, n0);
+  const close = current.chart.close.slice(n0 - n);
+  const s20 = current.chart.sma20.slice(n0 - n);
+  const s50 = current.chart.sma50.slice(n0 - n);
+  const dates = current.chart.dates.slice(n0 - n);
+
+  const vals = close.concat(s20.filter(v => v != null), s50.filter(v => v != null));
+  let min = Math.min(...vals), max = Math.max(...vals);
+  const pad = (max - min) * 0.08 || 1;
+  min -= pad; max += pad;
+
+  const W = 820, H = 280, ML = 8, MR = 56, MT = 14, MB = 26;
+  const x = (i) => ML + (i / (n - 1)) * (W - ML - MR);
+  const y = (v) => MT + (1 - (v - min) / (max - min)) * (H - MT - MB);
+
+  const line = (arr) => {
+    let d = "", started = false;
+    arr.forEach((v, i) => {
+      if (v == null) return;
+      d += (started ? " L " : "M ") + x(i).toFixed(1) + " " + y(v).toFixed(1);
+      started = true;
+    });
+    return d;
+  };
+
+  const grid = [];
+  for (let g = 0; g <= 3; g++){
+    const gv = min + (max - min) * (g / 3);
+    const gy = y(gv).toFixed(1);
+    grid.push(`<line x1="${ML}" y1="${gy}" x2="${W - MR}" y2="${gy}" stroke="#22334d" stroke-width="1"/>`);
+    grid.push(`<text x="${W - MR + 6}" y="${(+gy + 4).toFixed(1)}" fill="#8fa4bd" font-size="11">${gv >= 1000 ? Math.round(gv).toLocaleString("en-IN") : gv.toFixed(1)}</text>`);
+  }
+  const area = line(close) + ` L ${x(n - 1).toFixed(1)} ${(H - MB).toFixed(1)} L ${x(0).toFixed(1)} ${(H - MB).toFixed(1)} Z`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#16c784" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#16c784" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${grid.join("")}
+    <path d="${area}" fill="url(#gfill)"/>
+    <path d="${line(s50)}" fill="none" stroke="#4d8dff" stroke-width="2" stroke-dasharray="1 0" opacity="0.9"/>
+    <path d="${line(s20)}" fill="none" stroke="#f7b731" stroke-width="2" opacity="0.9"/>
+    <path d="${line(close)}" fill="none" stroke="#16c784" stroke-width="2.6"/>
+    <line id="cross" x1="0" y1="${MT}" x2="0" y2="${H - MB}" stroke="#4d8dff" stroke-width="1" opacity="0"/>
+    <circle id="crossDot" r="4.5" fill="#16c784" stroke="#0b1220" stroke-width="2" opacity="0"/>
+    <rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${H - MT - MB}" fill="transparent" id="chartHit"/>
+    <text x="${ML}" y="${H - 6}" fill="#8fa4bd" font-size="11">${dates[0] || ""}</text>
+    <text x="${(W - MR) / 2}" y="${H - 6}" fill="#8fa4bd" font-size="11" text-anchor="middle">${dates[Math.floor(n / 2)] || ""}</text>
+    <text x="${W - MR}" y="${H - 6}" fill="#8fa4bd" font-size="11" text-anchor="end">${dates[n - 1] || ""}</text>
+  `;
+
+  // hover crosshair
+  const hit = svg.querySelector("#chartHit");
+  const cross = svg.querySelector("#cross");
+  const dot = svg.querySelector("#crossDot");
+  hit.addEventListener("mousemove", (e) => {
+    const rect = svg.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width * W;
+    let i = Math.round((px - ML) / (W - ML - MR) * (n - 1));
+    i = Math.max(0, Math.min(n - 1, i));
+    const cx = x(i), cy = y(close[i]);
+    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("opacity", "0.6");
+    dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("opacity", "1");
+    const sym = current.symbol;
+    svg.querySelector("#cross")?.setAttribute("data-tip", "");
+    hit.setAttribute("data-i", i);
+    svg.querySelectorAll(".tip").forEach(t => t.remove());
+    const tip = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    tip.setAttribute("class", "tip");
+    tip.setAttribute("x", Math.min(cx + 8, W - MR - 120));
+    tip.setAttribute("y", Math.max(cy - 10, MT + 12));
+    tip.setAttribute("fill", "#e9f0fa");
+    tip.setAttribute("font-size", "12");
+    tip.textContent = `${dates[i]}  ${sym}${close[i].toLocaleString(current.currency === "INR" ? "en-IN" : "en-US", {maximumFractionDigits: 2})}`;
+    svg.appendChild(tip);
+  });
+  hit.addEventListener("mouseleave", () => {
+    cross.setAttribute("opacity", "0"); dot.setAttribute("opacity", "0");
+    svg.querySelectorAll(".tip").forEach(t => t.remove());
+  });
+}
+
+/* ---------------- loading / error ---------------- */
+function showLoading(){
+  $("verdictLoading").classList.remove("hidden");
+  $("verdictError").classList.add("hidden");
+  $("verdictBody").classList.add("hidden");
+}
+function showError(msg){
+  $("verdictLoading").classList.add("hidden");
+  $("verdictBody").classList.add("hidden");
+  const e = $("verdictError");
+  e.textContent = msg;
+  e.classList.remove("hidden");
+}
+
+/* ---------------- analyze ---------------- */
+async function analyze(ticker){
+  if (!ticker) return;
+  showLoading();
+  $("ticker").value = ticker;
+  window.scrollTo({top: 0, behavior: "smooth"});
+  try {
+    const capital = $("capital").value || 100000;
+    const r = await fetch(`/api/analyze?ticker=${encodeURIComponent(ticker)}&capital=${capital}`);
+    const d = await r.json();
+    if (!r.ok || d.error) { showError(d.error || "Something went wrong. Please try again."); return; }
+    $("curLabel").textContent = d.symbol;
+    renderVerdict(d);
+  } catch (err) {
+    showError("Could not reach the analysis server. Please try again.");
+  }
+}
+
+/* ---------------- search suggest ---------------- */
+let sugTimer = null;
+$("ticker").addEventListener("input", (e) => {
+  clearTimeout(sugTimer);
+  const q = e.target.value.trim();
+  const box = $("suggest");
+  if (q.length < 2){ box.style.display = "none"; return; }
+  sugTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const d = await r.json();
+      const list = d.results || [];
+      if (!list.length){ box.style.display = "none"; return; }
+      box.innerHTML = list.map(it =>
+        `<div class="sug" data-s="${it.symbol}"><span class="sym">${it.symbol}</span><span class="nm">${it.name}</span><span class="ex">${it.exchange}</span></div>`
+      ).join("");
+      box.style.display = "block";
+      box.querySelectorAll(".sug").forEach(el => el.addEventListener("mousedown", () => {
+        box.style.display = "none";
+        analyze(el.dataset.s);
+      }));
+    } catch (_) { /* ignore */ }
+  }, 250);
+});
+$("ticker").addEventListener("blur", () => setTimeout(() => $("suggest").style.display = "none", 180));
+$("ticker").addEventListener("keydown", (e) => {
+  if (e.key === "Enter"){ $("suggest").style.display = "none"; analyze($("ticker").value.trim().toUpperCase()); }
+});
+$("goBtn").addEventListener("click", () => analyze($("ticker").value.trim().toUpperCase()));
+$("capital").addEventListener("change", () => { if ($("ticker").value.trim()) analyze($("ticker").value.trim().toUpperCase()); });
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => analyze(c.dataset.t)));
+document.querySelectorAll(".rbtn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".rbtn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  chartRange = +b.dataset.r;
+  drawChart();
+}));
+
+/* ---------------- scan + indices ---------------- */
+async function loadScan(){
+  try {
+    const r = await fetch("/api/scan");
+    const d = await r.json();
+    const rows = (d.results || []).map(item => {
+      if (item.error) return `<tr class="row" data-t="${item.ticker}"><td><b>${item.ticker}</b></td><td colspan="5" style="color:var(--muted)">data unavailable</td></tr>`;
+      const cls = RATING_CLASS[item.rating] || "h";
+      const chgCls = item.change_pct >= 0 ? "up" : "down";
+      return `<tr class="row" data-t="${item.ticker}">
+        <td><b>${item.ticker}</b></td>
+        <td>${item.symbol}${item.price.toLocaleString(item.symbol === "₹" ? "en-IN" : "en-US", {maximumFractionDigits: 2})}</td>
+        <td class="${chgCls}" style="font-weight:700">${item.change_pct >= 0 ? "+" : ""}${item.change_pct}%</td>
+        <td>${item.rsi}</td>
+        <td>${item.score.toFixed(2)}</td>
+        <td><span class="rb ${cls}">${item.rating}</span></td>
+      </tr>`;
+    }).join("");
+    $("scanBody").innerHTML = rows || `<tr><td colspan="6" style="color:var(--muted)">No results.</td></tr>`;
+    document.querySelectorAll("#scanBody .row").forEach(el =>
+      el.addEventListener("click", () => analyze(el.dataset.t)));
+  } catch (_) {
+    $("scanBody").innerHTML = `<tr><td colspan="6" style="color:var(--muted)">Scan unavailable right now.</td></tr>`;
+  }
+}
+
+async function loadIndices(){
+  try {
+    const r = await fetch("/api/indices");
+    const d = await r.json();
+    $("idxRow").innerHTML = (d.results || []).map(i => {
+      const cls = i.change_pct >= 0 ? "up" : "down";
+      const val = i.value == null ? "—" : i.value.toLocaleString("en-IN", {maximumFractionDigits: 2});
+      return `<div class="idx"><div class="n">${i.name}</div><div class="v">${val}</div>
+        <div class="c ${cls}">${i.change_pct >= 0 ? "▲ +" : "▼ "}${i.change_pct}%</div></div>`;
+    }).join("");
+  } catch (_) {
+    $("idxRow").innerHTML = `<div style="color:var(--muted)">Indices unavailable right now.</div>`;
+  }
+}
+
+/* ---------------- PWA install + service worker ---------------- */
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $("installBtn").classList.remove("hidden");
+});
+$("installBtn").addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  $("installBtn").classList.add("hidden");
+});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
+/* ---------------- boot ---------------- */
+analyze("RELIANCE.NS");
+loadScan();
+loadIndices();
+</script>
+</body>
+</html>
