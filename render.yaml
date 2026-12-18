@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: tradeeasy
+    name: gr-stockanalyst
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt

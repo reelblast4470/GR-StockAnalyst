@@ -16,29 +16,22 @@ Both options end the same way: **TradeEasy gets its own icon on your home screen
 
 Your app lives on the internet, so it works **from any phone, any time** — even if this chat is closed.
 
-### Step 1 — Put the code on GitHub (5 minutes, once)
+### Step 1 — Code is already on GitHub ✓
 
-1. Go to **[github.com](https://github.com)** → sign up (free) → verify your email.
-2. Click **➕ (top right) → "New repository"**.
-3. Name it `tradeeasy`, keep it **Public**, click **"Create repository"**.
-4. Click **"uploading an existing file"** link on the quick-setup page.
-5. **Drag the entire contents of the `tradeeasy` folder** from your computer into the box
-   (server.py, analysis.py, index.html, sw.js, requirements.txt, Procfile, render.yaml,
-   Dockerfile, install_termux.sh, README.md, ANDROID-GUIDE.md, and the `static` folder).
-6. Click **"Commit changes"**.
+The project is live at **[github.com/reelblast4470/GR-StockAnalyst](https://github.com/reelblast4470/GR-StockAnalyst)** — nothing to upload.
 
 ### Step 2 — Deploy on Render (3 minutes, once)
 
 1. Go to **[render.com](https://render.com)** → **Get Started for Free** → sign in **with GitHub**.
 2. Click **New + → "Blueprint"** (it reads the `render.yaml` file automatically).
-3. Select your `tradeeasy` repository → **Apply**.
+3. Select your **GR-StockAnalyst** repository → **Apply**.
 4. Wait ~2 minutes for the build. Render gives you a permanent URL like
-   **`https://tradeeasy.onrender.com`** 🎉
-   *(Free plan = no credit card needed. If the name is taken, rename the service to e.g. `tradeeasy-yourname`.)*
+   **`https://gr-stockanalyst.onrender.com`** 🎉
+   *(Free plan = no credit card needed. If the name is taken, rename the service to e.g. `gr-stockanalyst-yourname`.)*
 
 ### Step 3 — Install it on your phone (1 minute)
 
-1. Open **Chrome** on your Android phone and go to your `tradeeasy.onrender.com` URL.
+1. Open **Chrome** on your Android phone and go to your Render URL (e.g. `gr-stockanalyst.onrender.com`).
 2. Tap the **⋮ menu** (top right) → **"Install app"** (or "Add to Home screen").
 3. Confirm — the **TradeEasy icon** (green chart 📈) appears on your home screen.
 4. Tap it whenever you want to check a stock. It opens full-screen like a real app.
@@ -69,13 +62,13 @@ The app runs on the phone itself. Works 24×7 as long as the phone is on and has
 
 ### Step 2 — Get the code onto the phone
 
-Easiest: use the same GitHub repo you made in Option A (or make one just for this):
+Easiest: use the project's GitHub repository:
 
 ```bash
 pkg update && pkg upgrade
 pkg install git
-git clone https://github.com/YOUR-USERNAME/tradeeasy.git
-cd tradeeasy
+git clone https://github.com/reelblast4470/GR-StockAnalyst.git
+cd GR-StockAnalyst
 ```
 
 ### Step 3 — Install and run
@@ -103,7 +96,7 @@ Android tries to sleep background apps. Make Termux immortal:
 3. **Auto-start after reboot** — create the boot script (needs **Termux:Boot**):
    ```bash
    mkdir -p ~/.termux/boot
-   echo -e '#!/data/data/com.termux/files/usr/bin/bash\ntermux-wake-lock\ncd ~/tradeeasy && python server.py' > ~/.termux/boot/start-tradeeasy.sh
+   echo -e '#!/data/data/com.termux/files/usr/bin/bash\ntermux-wake-lock\ncd ~/GR-StockAnalyst && python server.py' > ~/.termux/boot/start-tradeeasy.sh
    chmod +x ~/.termux/boot/start-tradeeasy.sh
    ```
    Now TradeEasy starts itself every time the phone restarts.
@@ -114,7 +107,7 @@ Android tries to sleep background apps. Make Termux immortal:
 |---|---|
 | `pip install` fails building something | Normal on Android — that's why `install_termux.sh` uses Termux's own prebuilt packages. Re-run the script; avoid installing pandas/numpy with plain pip. |
 | "Package not found" errors in `pkg` | You have the Play Store Termux. Uninstall it and reinstall from F-Droid. |
-| App shows old data / can't reach server | The server stopped. In Termux: `cd ~/tradeeasy && python server.py` again. |
+| App shows old data / can't reach server | The server stopped. In Termux: `cd ~/GR-StockAnalyst && python server.py` again. |
 | Page opens but looks broken | Force-refresh Chrome (⋮ → refresh), or close the installed app fully and reopen. |
 
 ---

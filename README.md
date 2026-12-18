@@ -1,5 +1,7 @@
 # TradeEasy — Your Pocket Trading Desk
 
+> **Repo:** [github.com/reelblast4470/GR-StockAnalyst](https://github.com/reelblast4470/GR-StockAnalyst)
+
 A **zero-setup, free trading assistant** inspired by TauricResearch's TradingAgents framework.
 Type any stock (Indian or US), crypto, or index → get an instant **Buy / Hold / Sell verdict**, a
 bull-vs-bear debate, and a complete trade plan (entry, stop-loss, targets, position size).
